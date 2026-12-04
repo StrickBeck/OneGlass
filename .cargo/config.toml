@@ -1,0 +1,3 @@
+# Папка сборки вне OneDrive: она большая и не должна синхронизироваться.
+[build]
+target-dir = "C:/Users/warma/rust-target/aisana"

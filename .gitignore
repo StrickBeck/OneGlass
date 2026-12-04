@@ -1,0 +1,10 @@
+/target
+
+# Большие файлы моделей не храним в git
+/models/*.pt
+/models/*.onnx
+/models/*.gguf
+__pycache__/
+
+# Сборка llama.cpp и модели LLM скачиваются отдельно
+/llm/

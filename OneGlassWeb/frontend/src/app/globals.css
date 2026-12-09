@@ -1,0 +1,441 @@
+/* Страница программы — тёмная тема в духе окна OneGlass (egui dark).
+   Главная страница оформлена отдельно: app/page.module.css. */
+:root {
+  --header-h: 60px;
+  --bg: #1b1b1b;
+  --bg-extreme: #0a0a0a;
+  --stripe: #222222;
+  --line: #3c3c3c;
+  --text: #a0a0a0;
+  --strong: #ffffff;
+  --weak: #6e6e6e;
+  --button: #3c3c3c;
+  --button-hover: #474747;
+  --button-active: #333333;
+  --selection: #005c80;
+  --error: rgb(220, 80, 80);
+  --font: var(--font-body), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: #0a0f1c;
+  color: var(--text);
+  font: 14px/1.4 var(--font);
+}
+
+strong {
+  color: var(--strong);
+  font-weight: 600;
+}
+
+.weak {
+  color: var(--weak);
+}
+
+.error {
+  margin-top: 8px;
+  color: var(--error);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- шапка сайта ---------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--header-h);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(10, 15, 28, 0.82);
+  backdrop-filter: blur(12px);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: min(1160px, 100% - 48px);
+  margin-inline: auto;
+}
+
+.app-page .site-header-inner {
+  width: 100%;
+  padding: 0 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.site-nav a {
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #aab6cc;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-nav a:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.site-nav a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+
+.download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: #2dd4bf;
+  color: #04201c;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.download-btn:hover {
+  background: #5eead4;
+}
+
+.brand:focus-visible,
+.site-nav a:focus-visible,
+.download-btn:focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .site-header-inner {
+    gap: 12px;
+    width: calc(100% - 24px);
+  }
+
+  .brand {
+    font-size: 16px;
+  }
+
+  .site-nav a {
+    padding: 8px 6px;
+    font-size: 14px;
+  }
+
+  .download-btn {
+    padding: 9px 10px;
+  }
+
+  /* На телефоне у кнопки скачивания остаётся только иконка. */
+  .download-label {
+    display: none;
+  }
+}
+
+/* ---------- страница программы: шапка и три колонки, как панели окна ---------- */
+
+.app-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-width: 900px;
+  min-height: 660px;
+  background: var(--bg);
+}
+
+.app {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 260px minmax(0, 1fr) 300px;
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel.left {
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+}
+
+.panel.right {
+  border-left: 1px solid var(--line);
+}
+
+.heading {
+  margin: 0 0 8px;
+  color: var(--strong);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.filename {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- кнопки ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--button);
+  color: #d2d2d2;
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+}
+
+.button:hover:not(:disabled):not(.disabled) {
+  background: var(--button-hover);
+  color: var(--strong);
+}
+
+.button:active:not(:disabled):not(.disabled) {
+  background: var(--button-active);
+}
+
+.button:disabled,
+.button.disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.button.demo {
+  width: 100%;
+  min-height: 28px;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+}
+
+.button.analyze {
+  width: 100%;
+  min-height: 36px;
+  margin-top: 4px;
+}
+
+/* ---------- центр: вкладки и снимок ---------- */
+
+.center {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.tab {
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tab:hover {
+  background: var(--button);
+  color: var(--strong);
+}
+
+.tab.selected {
+  background: var(--selection);
+  color: var(--strong);
+}
+
+.separator {
+  width: 100%;
+  margin: 6px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.image-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.placeholder {
+  text-align: center;
+}
+
+.photo {
+  position: relative;
+  flex: none;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Пока размер превью неизвестен, картинка грузится невидимо. */
+.photo.measuring {
+  position: absolute;
+  visibility: hidden;
+}
+
+.photo.measuring img {
+  width: auto;
+  height: auto;
+}
+
+.box {
+  position: absolute;
+  outline: 2px solid;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.box-label {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: -2px;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ---------- правая панель ---------- */
+
+.slider input[type="range"] {
+  flex: 1;
+  accent-color: var(--selection);
+}
+
+.slider .value {
+  min-width: 42px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--bg-extreme);
+  color: var(--strong);
+  text-align: right;
+}
+
+.text {
+  margin: 0 0 6px;
+  white-space: pre-wrap;
+}
+
+.description {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.table-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.detections {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.detections th {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  color: var(--strong);
+  font-weight: 600;
+  text-align: left;
+}
+
+.detections th,
+.detections td {
+  padding: 2px 6px;
+}
+
+.detections tbody tr:nth-child(odd) {
+  background: var(--stripe);
+}
+
+/* ---------- индикатор загрузки ---------- */
+
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--line);
+  border-top-color: var(--strong);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.spinner.small {
+  width: 12px;
+  height: 12px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

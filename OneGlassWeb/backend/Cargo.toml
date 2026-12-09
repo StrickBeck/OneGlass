@@ -1,0 +1,19 @@
+[package]
+name = "oneglass-server"
+version = "0.1.0"
+edition = "2024"
+description = "HTTP-сервер OneGlass: распознавание объектов на снимках проб воды"
+
+[dependencies]
+axum = { version = "0.8.9", features = ["multipart"] }
+base64 = "0.23.1"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "tiff", "bmp"] }
+ndarray = "0.17.2"
+# Та же версия, что в настольной программе: код детектора общий.
+ort = "=2.0.0-rc.15"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync"] }
+
+[profile.release]
+strip = true

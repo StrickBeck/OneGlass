@@ -1,0 +1,26 @@
+name: oneglass
+
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: OneGlassWeb/backend/Dockerfile
+    environment:
+      PORT: "8080"
+    expose:
+      - "8080"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    environment:
+      BACKEND_URL: http://backend:8080
+      DOWNLOADS_DIR: /downloads
+    volumes:
+      # Установщик для кнопки «Скачать MSI»: новый MSI появляется на сайте без пересборки.
+      - ../dist:/downloads:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped

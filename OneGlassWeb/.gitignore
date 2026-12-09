@@ -1,0 +1,18 @@
+# Сайт OneGlass: в git только исходники, всё собираемое и локальное — мимо.
+
+# Next.js (frontend)
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+frontend/*.tsbuildinfo
+frontend/.env*.local
+npm-debug.log*
+
+# Rust (backend). Папка сборки вынесена из OneDrive в backend/.cargo/config.toml,
+# но если собрать без этого конфига, target появится здесь.
+backend/target/
+
+# Локальные файлы выкладки
+deploy/.env
+deploy/downloads/

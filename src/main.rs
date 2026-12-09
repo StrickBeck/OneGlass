@@ -4,7 +4,6 @@
 mod analysis;
 mod app;
 mod detector;
-mod llm;
 
 fn main() -> eframe::Result {
     // Режим проверки без окна: aisana --detect фото.png
@@ -22,13 +21,11 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
 
-    let result = eframe::run_native(
+    eframe::run_native(
         "OneGlass",
         options,
         Box::new(|cc| Ok(Box::new(app::AisanaApp::new(cc)))),
-    );
-    llm::shutdown(); // не оставляем llama-server работать после закрытия окна
-    result
+    )
 }
 
 /// Печатает лучшие детекции модели для одного фото (для отладки и сверки с Python).

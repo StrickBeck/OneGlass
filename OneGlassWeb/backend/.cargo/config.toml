@@ -1,0 +1,4 @@
+# Папка сборки вне OneDrive: она большая и не должна синхронизироваться.
+# В Docker этот файл не попадает (см. Dockerfile.dockerignore).
+[build]
+target-dir = "C:/Users/warma/rust-target/oneglass-web"

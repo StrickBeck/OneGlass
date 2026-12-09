@@ -9,5 +9,9 @@ image = { version = "0.25.10", default-features = false, features = ["png", "jpe
 ndarray = "0.17.2"
 ort = "2.0.0-rc.15"
 rfd = "0.18.0"
-serde_json = "1.0.154"
-ureq = { version = "3.5.2", default-features = false, features = ["json"] }
+
+# Меньший exe для установщика: LTO, одна единица кодогенерации, без отладочных символов.
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

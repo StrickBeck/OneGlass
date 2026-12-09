@@ -1,0 +1,5 @@
+# SITE_ADDRESS — домен сайта (тогда HTTPS включается сам) или ":80" — только HTTP по IP.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+	reverse_proxy frontend:3000
+}

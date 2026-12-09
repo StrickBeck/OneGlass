@@ -1,0 +1,9 @@
+# Контекст сборки — весь репозиторий Aisana; пропускаем в него только нужные файлы.
+*
+!src/detector.rs
+!src/analysis.rs
+!models/rfdetr-small.onnx
+!models/classes.txt
+!OneGlassWeb/backend/Cargo.toml
+!OneGlassWeb/backend/Cargo.lock
+!OneGlassWeb/backend/src

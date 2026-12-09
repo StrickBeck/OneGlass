@@ -1,0 +1,46 @@
+# OneGlass на сервере. Образы собираются на компьютере разработчика и копируются
+# сюда скриптом deploy.sh, поэтому на сервере ничего не компилируется.
+#
+# Снаружи открыт только Caddy (порты 80 и 443). Если в .env задан домен
+# (SITE_ADDRESS=oneglass.example.kz), Caddy сам получает HTTPS-сертификат.
+
+name: oneglass
+
+services:
+  backend:
+    image: oneglass-backend:latest
+    environment:
+      PORT: "8080"
+    restart: unless-stopped
+
+  frontend:
+    image: oneglass-frontend:latest
+    environment:
+      BACKEND_URL: http://backend:8080
+      DOWNLOADS_DIR: /downloads
+    volumes:
+      # Установщик MSI для кнопки «Скачать MSI», его кладёт deploy.sh.
+      - ./downloads:/downloads:ro
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

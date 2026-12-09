@@ -26,10 +26,6 @@ pub struct AisanaApp {
     threshold: f32,
     /// Канал от фонового потока анализа (если анализ идёт).
     pending: Option<Receiver<Result<AnalysisResult, String>>>,
-    /// Описание от LLM и порог, для которого оно написано.
-    llm_text: Option<Result<String, String>>,
-    llm_threshold: Option<f32>,
-    llm_pending: Option<Receiver<Result<String, String>>>,
 }
 
 impl AisanaApp {
@@ -41,40 +37,6 @@ impl AisanaApp {
             result: None,
             threshold: 0.5,
             pending: None,
-            llm_text: None,
-            llm_threshold: None,
-            llm_pending: None,
-        }
-    }
-
-    /// Просит LLM описать объекты, которые видны при текущем пороге.
-    fn start_llm(&mut self) {
-        let Some(result) = &self.result else { return };
-        let shown: Vec<_> = result.above(self.threshold).collect();
-        let facts = analysis::llm_facts(&shown, self.threshold);
-        let (tx, rx) = mpsc::channel();
-        std::thread::spawn(move || {
-            let _ = tx.send(crate::llm::describe(&facts));
-        });
-        self.llm_pending = Some(rx);
-        self.llm_text = None;
-        self.llm_threshold = Some(self.threshold);
-    }
-
-    fn poll_llm(&mut self, ctx: &egui::Context) {
-        let Some(rx) = &self.llm_pending else { return };
-        match rx.try_recv() {
-            Ok(r) => {
-                self.llm_text = Some(r);
-                self.llm_pending = None;
-            }
-            Err(TryRecvError::Empty) => {
-                ctx.request_repaint_after(std::time::Duration::from_millis(150));
-            }
-            Err(TryRecvError::Disconnected) => {
-                self.llm_text = Some(Err("Описание аварийно прервалось.".into()));
-                self.llm_pending = None;
-            }
         }
     }
 
@@ -132,9 +94,6 @@ impl AisanaApp {
         self.pending = Some(rx);
         self.error = None;
         self.result = None;
-        self.llm_text = None;
-        self.llm_threshold = None;
-        self.llm_pending = None;
     }
 
     fn poll_analysis(&mut self, ctx: &egui::Context) {
@@ -143,7 +102,6 @@ impl AisanaApp {
             Ok(Ok(result)) => {
                 self.result = Some(result);
                 self.pending = None;
-                self.start_llm();
             }
             Ok(Err(e)) => {
                 self.error = Some(e);
@@ -231,38 +189,12 @@ impl AisanaApp {
         ui.label(analysis::describe(&shown));
 
         ui.add_space(8.0);
-        ui.strong("Описание (ИИ)");
-        let mut refresh = false;
+        ui.strong("Описание");
         egui::ScrollArea::vertical()
             .id_salt("description")
             .max_height(200.0)
             .show(ui, |ui| {
-                if self.llm_pending.is_some() {
-                    ui.horizontal(|ui| {
-                        ui.spinner();
-                        ui.label("Модель пишет описание…");
-                    });
-                    ui.weak("Первый запуск загружает модель, это может занять до минуты.");
-                } else {
-                    match &self.llm_text {
-                        Some(Ok(text)) => {
-                            ui.label(text);
-                        }
-                        Some(Err(e)) => {
-                            ui.colored_label(Color32::from_rgb(220, 80, 80), e);
-                        }
-                        None => {
-                            ui.weak("Описание ещё не готово.");
-                        }
-                    }
-                    let stale = self.llm_threshold != Some(self.threshold);
-                    if stale && self.llm_text.is_some() {
-                        ui.weak("Порог изменён — описание относится к старому порогу.");
-                    }
-                    if ui.button("Обновить описание").clicked() {
-                        refresh = true;
-                    }
-                }
+                ui.label(analysis::description(&shown, self.threshold));
             });
 
         ui.add_space(8.0);
@@ -287,10 +219,6 @@ impl AisanaApp {
                     }
                 });
         });
-
-        if refresh {
-            self.start_llm();
-        }
     }
 
     fn central_panel(&mut self, ui: &mut egui::Ui) {
@@ -370,7 +298,6 @@ impl eframe::App for AisanaApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         self.poll_analysis(&ctx);
-        self.poll_llm(&ctx);
 
         egui::Panel::left("inputs")
             .resizable(false)

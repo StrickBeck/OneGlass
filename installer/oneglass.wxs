@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Установщик OneGlass (WiX Toolset v5).
+  Собирается скриптом build_msi.ps1, который передаёт переменные:
+    ProductVersion - версия из Cargo.toml;
+    BinDir         - папка с release-сборкой (aisana.exe и DirectML.dll);
+    ModelsDir      - папка models проекта;
+    VcCrtDir       - папка Microsoft.VC143.CRT (x64) из Visual Studio.
+  В установщик входят:
+    - aisana.exe (ONNX Runtime слинкован в него статически);
+    - DirectML.dll: сборки ORT от pyke для Windows всегда собраны с DirectML,
+      и exe импортирует эту DLL напрямую;
+    - msvcp140*.dll, vcruntime140*.dll: среда выполнения VC++, нужна exe и ORT
+      (кладётся рядом с exe, чтобы не требовать отдельной установки VC++ Redist);
+    - models\rfdetr-small.onnx и models\classes.txt.
+  Остальные файлы из models (weights.pt, *.gguf) и папка llm сюда не попадают.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+      Name="OneGlass"
+      Manufacturer="OneGlass"
+      Version="$(var.ProductVersion)"
+      UpgradeCode="94316DC1-0DE6-4D28-B976-9D129CC6F7F1"
+      Scope="perMachine"
+      Compressed="yes"
+      Language="1033">
+
+    <SummaryInformation Description="OneGlass" Manufacturer="OneGlass" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+
+    <!-- Один cab внутри MSI, максимальное сжатие. -->
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="OneGlass">
+        <Directory Id="MODELSFOLDER" Name="models" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="OneGlass" Level="1">
+      <Component Id="AppExe" Directory="INSTALLFOLDER">
+        <File Id="AisanaExe" Source="$(var.BinDir)\aisana.exe" KeyPath="yes" />
+      </Component>
+
+      <!-- Ярлык «OneGlass» в меню «Пуск». Отдельный компонент с ключом в HKCU (требование ICE43/ICE57). -->
+      <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
+        <Shortcut
+            Id="StartMenuShortcut"
+            Name="OneGlass"
+            Target="[INSTALLFOLDER]aisana.exe"
+            WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue
+            Root="HKCU"
+            Key="Software\OneGlass"
+            Name="StartMenuShortcut"
+            Type="integer"
+            Value="1"
+            KeyPath="yes" />
+      </Component>
+
+      <Component Id="DirectMLDll" Directory="INSTALLFOLDER">
+        <File Id="DirectMLDll" Source="$(var.BinDir)\DirectML.dll" KeyPath="yes" />
+      </Component>
+
+      <Component Id="VcMsvcp140" Directory="INSTALLFOLDER">
+        <File Id="Msvcp140Dll" Source="$(var.VcCrtDir)\msvcp140.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="VcMsvcp140_1" Directory="INSTALLFOLDER">
+        <File Id="Msvcp140_1Dll" Source="$(var.VcCrtDir)\msvcp140_1.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="VcVcruntime140" Directory="INSTALLFOLDER">
+        <File Id="Vcruntime140Dll" Source="$(var.VcCrtDir)\vcruntime140.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="VcVcruntime140_1" Directory="INSTALLFOLDER">
+        <File Id="Vcruntime140_1Dll" Source="$(var.VcCrtDir)\vcruntime140_1.dll" KeyPath="yes" />
+      </Component>
+
+      <Component Id="ModelOnnx" Directory="MODELSFOLDER">
+        <File Id="RfdetrOnnx" Source="$(var.ModelsDir)\rfdetr-small.onnx" KeyPath="yes" />
+      </Component>
+
+      <Component Id="ModelClasses" Directory="MODELSFOLDER">
+        <File Id="ClassesTxt" Source="$(var.ModelsDir)\classes.txt" KeyPath="yes" />
+      </Component>
+    </Feature>
+  </Package>
+</Wix>
